@@ -29,6 +29,7 @@ class SoloudAudio {
     String filePath, {
     required double volume,
     bool looping = false,
+    LoadMode mode = LoadMode.memory,
   }) async {
     await _ensureInitialized();
     final path = p.normalize(p.absolute(filePath));
@@ -42,7 +43,7 @@ class SoloudAudio {
     // voice using it has closed, including other previews of the same file.
     final entry = _sources.putIfAbsent(
       key,
-      () => _LoadedSound(_engine.loadFile(path)),
+      () => _LoadedSound(_engine.loadFile(path, mode: mode)),
     );
     entry.users++;
     AudioSource? source;

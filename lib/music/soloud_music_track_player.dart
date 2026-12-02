@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter_soloud/flutter_soloud.dart' show LoadMode;
+
 import '../audio/soloud_audio.dart';
 import 'music_models.dart';
 import 'music_track_player.dart';
@@ -19,7 +21,7 @@ class SoloudMusicTrackPlayer implements MusicTrackPlayer {
   }) async {
     if (_current != null) throw StateError('Music playback is already active');
     final session = _TrackPlayback(
-      _audio.playFile(track.filePath, volume: volume),
+      _audio.playFile(track.filePath, volume: volume, mode: LoadMode.disk),
     );
     _current = session;
     SoloudPlayback? playback;

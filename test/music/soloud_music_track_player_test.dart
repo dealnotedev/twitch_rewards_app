@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_soloud/flutter_soloud.dart' show LoadMode;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:twitch_listener/audio/soloud_audio.dart';
 import 'package:twitch_listener/music/music_models.dart';
@@ -31,6 +32,7 @@ void main() {
       audio.opening.complete(audio.voice);
       await flush();
       expect(audio.path, track.filePath);
+      expect(audio.loadMode, LoadMode.disk);
       expect(audio.initialVolume, .4);
       expect(audio.voice.paused, isFalse);
       await player.setPaused(true);
@@ -81,6 +83,7 @@ class _Audio implements SoloudAudio {
   final voice = _Voice();
   var opening = Completer<SoloudPlayback>();
   String? path;
+  LoadMode? loadMode;
   double? initialVolume;
 
   @override
@@ -88,8 +91,10 @@ class _Audio implements SoloudAudio {
     String filePath, {
     required double volume,
     bool looping = false,
+    LoadMode mode = LoadMode.memory,
   }) {
     path = filePath;
+    loadMode = mode;
     initialVolume = volume;
     return opening.future;
   }
