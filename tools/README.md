@@ -61,6 +61,10 @@ Source archives remain under `build/ffmpeg-sources/`; generated license notices
 are included with the Windows bundle. FFmpeg prepares YouTube tracks for
 playback in SoLoud.
 
+The Windows SoLoud build omits the standalone Xiph codec libraries. Listener
+plays MP3 and WAV through SoLoud. Downloaded WebM goes through FFmpeg and is
+cached as MP3 before playback.
+
 ## Audio preparation
 
 yt-dlp downloads one original stream (`bestaudio/best`, `--fixup never`).

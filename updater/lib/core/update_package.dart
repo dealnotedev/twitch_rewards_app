@@ -151,16 +151,27 @@ PackageManifest extractPackage(
       return file.existsSync() && file.lengthSync() > 0;
     }
 
-    final audioRuntime =
-        File(safePath(stage, 'flutter_soloud_plugin.dll')).existsSync()
-        ? const [
-            'flutter_soloud_plugin.dll',
-            'FLAC.dll',
-            'opus.dll',
-            'vorbisfile.dll',
-            'vorbisenc.dll',
-            'vorbis.dll',
-            'ogg.dll',
+    const soloud = 'flutter_soloud_plugin.dll';
+    const legacySoloudCodecs = [
+      'FLAC.dll',
+      'ogg.dll',
+      'opus.dll',
+      'vorbis.dll',
+      'vorbisenc.dll',
+      'vorbisfile.dll',
+    ];
+    final declaredRoots = manifest.roots
+        .map((name) => name.toLowerCase())
+        .toSet();
+    final audioRuntime = File(safePath(stage, soloud)).existsSync()
+        ? [
+            soloud,
+            if (legacySoloudCodecs.any(
+              (name) =>
+                  declaredRoots.contains(name.toLowerCase()) ||
+                  File(safePath(stage, name)).existsSync(),
+            ))
+              ...legacySoloudCodecs,
           ]
         : const ['libmpv-2.dll'];
     for (final required in [

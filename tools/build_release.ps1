@@ -59,8 +59,8 @@ $updaterOutput = Join-Path $projectRoot 'updater/build/windows/x64/runner/Releas
 
 $flutterOutput = Join-Path $projectRoot 'build/windows/x64/runner/Release'
 $exe = Join-Path $flutterOutput 'twitch_listener.exe'
-$audioRuntime = @('flutter_soloud_plugin.dll', 'FLAC.dll', 'opus.dll', 'vorbisfile.dll', 'vorbisenc.dll', 'vorbis.dll', 'ogg.dll')
-foreach ($relative in (@('tools/yt-dlp.exe', 'tools/deno.exe', 'tools/ffmpeg.exe', 'sqlite3.dll') + $audioRuntime)) {
+$xiphLibraries = @('FLAC.dll', 'ogg.dll', 'opus.dll', 'vorbis.dll', 'vorbisenc.dll', 'vorbisfile.dll')
+foreach ($relative in @('tools/yt-dlp.exe', 'tools/deno.exe', 'tools/ffmpeg.exe', 'sqlite3.dll', 'flutter_soloud_plugin.dll')) {
     $required = Join-Path $flutterOutput $relative
     if (-not (Test-Path -LiteralPath $required -PathType Leaf) -or (Get-Item -LiteralPath $required).Length -eq 0) {
         throw "Required release file missing or empty: $relative"
@@ -108,6 +108,9 @@ foreach ($zipPath in @($updateZip, $releaseZip)) {
     try {
         if (@($zip.Entries | Where-Object { $_.Name -ieq 'kernel_blob.bin' }).Count -gt 0) {
             throw "Release archives must not contain kernel_blob.bin: $zipPath"
+        }
+        if (@($zip.Entries | Where-Object { $_.Name -in $xiphLibraries }).Count -gt 0) {
+            throw "Release archives must not contain standalone SoLoud codecs: $zipPath"
         }
         $legacyMpv = $zip.GetEntry('libmpv-2.dll')
         if ($zipPath -eq $updateZip -and $LegacyMpvLibrary) {

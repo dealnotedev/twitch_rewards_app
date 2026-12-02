@@ -139,6 +139,15 @@ install(DIRECTORY "${NATIVE_ASSETS_DIR}"
    DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
    COMPONENT Runtime)
 
+# The no-Xiph build needs only the SoLoud DLL. Clear codecs from older installs.
+install(CODE "file(REMOVE
+  \"${CMAKE_INSTALL_PREFIX}/FLAC.dll\"
+  \"${CMAKE_INSTALL_PREFIX}/ogg.dll\"
+  \"${CMAKE_INSTALL_PREFIX}/opus.dll\"
+  \"${CMAKE_INSTALL_PREFIX}/vorbis.dll\"
+  \"${CMAKE_INSTALL_PREFIX}/vorbisenc.dll\"
+  \"${CMAKE_INSTALL_PREFIX}/vorbisfile.dll\")" COMPONENT Runtime)
+
 # Fully re-copy the assets directory on each build to avoid having stale files
 # from a previous install.
 set(FLUTTER_ASSET_DIR_NAME "flutter_assets")

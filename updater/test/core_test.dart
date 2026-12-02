@@ -141,7 +141,15 @@ void main() {
     );
   });
 
-  test('accepts SoLoud packages and requires their codec libraries', () {
+  test('accepts SoLoud packages built without the external codecs', () {
+    final files = payload()
+      ..remove('libmpv-2.dll')
+      ..['flutter_soloud_plugin.dll'] = 'audio runtime';
+    final package = extractPackage(zip(files), folder(), version);
+    expect(package.roots, contains('flutter_soloud_plugin.dll'));
+  });
+
+  test('requires all codecs in older SoLoud packages', () {
     final files = payload()..remove('libmpv-2.dll');
     for (final dll in [
       'flutter_soloud_plugin.dll',
